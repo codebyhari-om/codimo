@@ -1,334 +1,176 @@
 import { neon } from "@neondatabase/serverless";
 import "dotenv/config";
 import { drizzle } from "drizzle-orm/neon-http";
+import { eq } from "drizzle-orm";
 
 import * as schema from "@/db/schema";
 
 const sql = neon(process.env.DATABASE_URL);
-
 const db = drizzle(sql, { schema });
+
+const curriculum = [
+  {
+    title: "Unit 1: Python Foundations",
+    description: "Start coding, understand Python syntax, and display output.",
+    lessons: [
+      {
+        title: "Your First Python Program",
+        challenges: [
+          {
+            question: "Which function displays text on the screen in Python?",
+            options: [["print()", true], ["show()", false], ["displayText()", false]],
+          },
+          {
+            question: "What will print('Hello, world!') display?",
+            options: [["Hello, world!", true], ["print Hello, world!", false], ["Nothing", false]],
+          },
+        ],
+      },
+      {
+        title: "Using print()",
+        challenges: [
+          {
+            question: "Which line correctly prints the number 25?",
+            options: [["print(25)", true], ["print = 25", false], ["output(25)", false]],
+          },
+          {
+            question: "What does print(2 + 3) output?",
+            options: [["5", true], ["2 + 3", false], ["23", false]],
+          },
+        ],
+      },
+      {
+        title: "Syntax and Comments",
+        challenges: [
+          {
+            question: "Which symbol starts a single-line comment in Python?",
+            options: [["#", true], ["//", false], ["--", false]],
+          },
+          {
+            question: "Which is valid Python syntax?",
+            options: [["print('Hi')", true], ["PRINT('Hi')", false], ["print 'Hi' (modern Python)", false]],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Unit 2: Variables and Data",
+    description: "Store information and begin working with Python values.",
+    lessons: [
+      {
+        title: "Variables",
+        challenges: [
+          {
+            question: "Which statement creates a variable named age with value 18?",
+            options: [["age = 18", true], ["18 = age", false], ["create age 18", false]],
+          },
+          {
+            question: "What is the value of x after x = 4; x = x + 3?",
+            options: [["7", true], ["4", false], ["43", false]],
+          },
+        ],
+      },
+      {
+        title: "Numbers and Strings",
+        challenges: [
+          {
+            question: "Which value is a string?",
+            options: [["'Codimo'", true], ["42", false], ["3.14", false]],
+          },
+          {
+            question: "What data type is 10.5?",
+            options: [["float", true], ["int", false], ["str", false]],
+          },
+        ],
+      },
+      {
+        title: "Predict the Output",
+        challenges: [
+          {
+            question: "What does print('Python' + '3') output?",
+            options: [["Python3", true], ["Python 3", false], ["Python + 3", false]],
+          },
+          {
+            question: "What does print(10 // 3) output?",
+            options: [["3", true], ["3.33", false], ["1", false]],
+          },
+        ],
+      },
+    ],
+  },
+];
 
 const main = async () => {
   try {
-    console.log("Seeding database");
+    console.log("Checking for the Codimo Python course...");
 
-    // Delete all existing data
-    await Promise.all([
-      db.delete(schema.userProgress),
-      db.delete(schema.challenges),
-      db.delete(schema.units),
-      db.delete(schema.lessons),
-      db.delete(schema.courses),
-      db.delete(schema.challengeOptions),
-      db.delete(schema.userSubscription),
-    ]);
+    const existingCourse = await db.query.courses.findFirst({
+      where: eq(schema.courses.title, "Python"),
+    });
 
-    // Insert courses
-    const courses = await db
+    if (existingCourse) {
+      console.log("Python course already exists. No changes made.");
+      return;
+    }
+
+    const [course] = await db
       .insert(schema.courses)
-      .values([{ title: "Spanish", imageSrc: "/es.svg" }])
+      .values({ title: "Python", imageSrc: "/python.svg" })
       .returning();
 
-    // For each course, insert units
-    for (const course of courses) {
-      const units = await db
+    for (let unitIndex = 0; unitIndex < curriculum.length; unitIndex++) {
+      const unitData = curriculum[unitIndex];
+      const [unit] = await db
         .insert(schema.units)
-        .values([
-          {
-            courseId: course.id,
-            title: "Unit 1",
-            description: `Learn the basics of ${course.title}`,
-            order: 1,
-          },
-          {
-            courseId: course.id,
-            title: "Unit 2",
-            description: `Learn intermediate ${course.title}`,
-            order: 2,
-          },
-        ])
+        .values({
+          courseId: course.id,
+          title: unitData.title,
+          description: unitData.description,
+          order: unitIndex + 1,
+        })
         .returning();
 
-      // For each unit, insert lessons
-      for (const unit of units) {
-        const lessons = await db
+      for (let lessonIndex = 0; lessonIndex < unitData.lessons.length; lessonIndex++) {
+        const lessonData = unitData.lessons[lessonIndex];
+        const [lesson] = await db
           .insert(schema.lessons)
-          .values([
-            { unitId: unit.id, title: "Nouns", order: 1 },
-            { unitId: unit.id, title: "Verbs", order: 2 },
-            { unitId: unit.id, title: "Adjectives", order: 3 },
-            { unitId: unit.id, title: "Phrases", order: 4 },
-            { unitId: unit.id, title: "Sentences", order: 5 },
-          ])
+          .values({
+            unitId: unit.id,
+            title: lessonData.title,
+            order: lessonIndex + 1,
+          })
           .returning();
 
-        // For each lesson, insert challenges
-        for (const lesson of lessons) {
-          const challenges = await db
+        for (let challengeIndex = 0; challengeIndex < lessonData.challenges.length; challengeIndex++) {
+          const challengeData = lessonData.challenges[challengeIndex];
+          const [challenge] = await db
             .insert(schema.challenges)
-            .values([
-              {
-                lessonId: lesson.id,
-                type: "SELECT",
-                question: 'Which one of these is "the man"?',
-                order: 1,
-              },
-              {
-                lessonId: lesson.id,
-                type: "SELECT",
-                question: 'Which one of these is "the woman"?',
-                order: 2,
-              },
-              {
-                lessonId: lesson.id,
-                type: "SELECT",
-                question: 'Which one of these is "the boy"?',
-                order: 3,
-              },
-              {
-                lessonId: lesson.id,
-                type: "ASSIST",
-                question: '"the man"',
-                order: 4,
-              },
-              {
-                lessonId: lesson.id,
-                type: "SELECT",
-                question: 'Which one of these is "the zombie"?',
-                order: 5,
-              },
-              {
-                lessonId: lesson.id,
-                type: "SELECT",
-                question: 'Which one of these is "the robot"?',
-                order: 6,
-              },
-              {
-                lessonId: lesson.id,
-                type: "SELECT",
-                question: 'Which one of these is "the girl"?',
-                order: 7,
-              },
-              {
-                lessonId: lesson.id,
-                type: "ASSIST",
-                question: '"the zombie"',
-                order: 8,
-              },
-            ])
+            .values({
+              lessonId: lesson.id,
+              type: "SELECT",
+              question: challengeData.question,
+              order: challengeIndex + 1,
+            })
             .returning();
 
-          // For each challenge, insert challenge options
-          for (const challenge of challenges) {
-            if (challenge.order === 1) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "el hombre",
-                  imageSrc: "/man.svg",
-                  audioSrc: "/es_man.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "la mujer",
-                  imageSrc: "/woman.svg",
-                  audioSrc: "/es_woman.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el chico",
-                  imageSrc: "/boy.svg",
-                  audioSrc: "/es_boy.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 2) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "la mujer",
-                  imageSrc: "/woman.svg",
-                  audioSrc: "/es_woman.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el chico",
-                  imageSrc: "/boy.svg",
-                  audioSrc: "/es_boy.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el hombre",
-                  imageSrc: "/man.svg",
-                  audioSrc: "/es_man.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 3) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "la mujer",
-                  imageSrc: "/woman.svg",
-                  audioSrc: "/es_woman.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el hombre",
-                  imageSrc: "/man.svg",
-                  audioSrc: "/es_man.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "el chico",
-                  imageSrc: "/boy.svg",
-                  audioSrc: "/es_boy.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 4) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "la mujer",
-                  audioSrc: "/es_woman.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "el hombre",
-                  audioSrc: "/es_man.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el chico",
-                  audioSrc: "/es_boy.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 5) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el hombre",
-                  imageSrc: "/man.svg",
-                  audioSrc: "/es_man.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "la mujer",
-                  imageSrc: "/woman.svg",
-                  audioSrc: "/es_woman.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "el zombie",
-                  imageSrc: "/zombie.svg",
-                  audioSrc: "/es_zombie.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 6) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "el robot",
-                  imageSrc: "/robot.svg",
-                  audioSrc: "/es_robot.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el zombie",
-                  imageSrc: "/zombie.svg",
-                  audioSrc: "/es_zombie.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el chico",
-                  imageSrc: "/boy.svg",
-                  audioSrc: "/es_boy.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 7) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "la nina",
-                  imageSrc: "/girl.svg",
-                  audioSrc: "/es_girl.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el zombie",
-                  imageSrc: "/zombie.svg",
-                  audioSrc: "/es_zombie.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el hombre",
-                  imageSrc: "/man.svg",
-                  audioSrc: "/es_man.mp3",
-                },
-              ]);
-            }
-
-            if (challenge.order === 8) {
-              await db.insert(schema.challengeOptions).values([
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "la mujer",
-                  audioSrc: "/es_woman.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: true,
-                  text: "el zombie",
-                  audioSrc: "/es_zombie.mp3",
-                },
-                {
-                  challengeId: challenge.id,
-                  correct: false,
-                  text: "el chico",
-                  audioSrc: "/es_boy.mp3",
-                },
-              ]);
-            }
-          }
+          await db.insert(schema.challengeOptions).values(
+            challengeData.options.map(([text, correct]) => ({
+              challengeId: challenge.id,
+              text,
+              correct,
+              imageSrc: null,
+              audioSrc: null,
+            })),
+          );
         }
       }
     }
-    console.log("Database seeded successfully");
+
+    console.log("Codimo Python course seeded successfully.");
   } catch (error) {
     console.error(error);
-    throw new Error("Failed to seed database");
+    throw new Error("Failed to seed Codimo Python course");
   }
 };
 
