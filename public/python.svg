@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" rx="32" fill="#111827"/>
+  <path d="M72 70h96v100H72z" fill="#3776ab" rx="16"/>
+  <path d="M72 70h96v48H72z" fill="#ffd43b"/>
+  <text x="120" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#111827">Py</text>
+  <text x="120" y="155" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#fff">CODIMO</text>
+</svg>
