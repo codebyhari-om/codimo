@@ -155,10 +155,10 @@ const main = async () => {
             .returning();
 
           await db.insert(schema.challengeOptions).values(
-            challengeData.options.map(([text, correct]) => ({
+            challengeData.options.map((option) => ({
               challengeId: challenge.id,
-              text,
-              correct,
+              text: option[0] as string,
+              correct: option[1] as boolean,
               imageSrc: null,
               audioSrc: null,
             })),
