@@ -21,12 +21,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Code must be text and no longer than 10,000 characters." }, { status: 400 });
     }
 
-    const response = await fetch(`${sandboxUrl.replace(/\/$/, "")}/api/v2/execute`, {
+    const base = sandboxUrl.replace(/\/$/, "");\n    const runtimesResponse = await fetch(`${base}/api/v2/runtimes`, { signal: AbortSignal.timeout(5000) });\n    if (!runtimesResponse.ok) return NextResponse.json({ error: "Sandbox runtime list unavailable." }, { status: 502 });\n    const runtimes = await runtimesResponse.json();\n    const pythonRuntime = runtimes.find((runtime: { language: string; version: string; aliases?: string[] }) => runtime.language.toLowerCase() === "python" || runtime.aliases?.includes("python"));\n    if (!pythonRuntime) return NextResponse.json({ error: "Python is not installed in the sandbox." }, { status: 502 });\n\n    const response = await fetch(`${base}/api/v2/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         language: "python",
-        version: "3.10.0",
+        version: pythonRuntime.version,
         files: [{ name: "main.py", content: body.code }],
         stdin: "",
         run_timeout: 3000,
