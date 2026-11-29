@@ -30,7 +30,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
       </Link>
 
       <div className="flex flex-1 flex-col gap-y-2">
-        <SidebarItem label="Learn" href="/learn" iconSrc="/learn.svg" />
+        <SidebarItem label="Learn" href="/learn" iconSrc="/learn.svg" />\n        <SidebarItem label="Coding" href="/coding" iconSrc="/coding.svg" />
         <SidebarItem
           label="Leaderboard"
           href="/leaderboard"
