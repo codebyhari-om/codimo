@@ -85,11 +85,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sanidhyy/duolingo-clone.git"
+    "url": "https://github.com/codebyhari-om/codimo.git"
   },
-  "homepage": "https://github.com/sanidhyy/duolingo-clone#readme",
+  "homepage": "https://github.com/codebyhari-om/codimo#readme",
   "bugs": {
-    "url": "https://github.com/sanidhyy/duolingo-clone/issues",
+    "url": "https://github.com/codebyhari-om/codimo/issues",
     "email": "sanidhyyy@gmail.com"
   },
   "funding": [
