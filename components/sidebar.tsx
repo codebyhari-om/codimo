@@ -24,13 +24,14 @@ export const Sidebar = ({ className }: SidebarProps) => {
           <Image src="/mascot.svg" alt="Mascot" height={40} width={40} />
 
           <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
-            Lingo
+            Codimo
           </h1>
         </div>
       </Link>
 
       <div className="flex flex-1 flex-col gap-y-2">
-        <SidebarItem label="Learn" href="/learn" iconSrc="/learn.svg" />\n        <SidebarItem label="Coding" href="/coding" iconSrc="/coding.svg" />
+        <SidebarItem label="Learn" href="/learn" iconSrc="/learn.svg" />
+        <SidebarItem label="Coding" href="/coding" iconSrc="/coding.svg" />
         <SidebarItem
           label="Leaderboard"
           href="/leaderboard"
