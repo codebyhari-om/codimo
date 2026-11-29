@@ -1,43 +1,27 @@
 import type { Metadata } from "next";
 
 export const siteConfig: Metadata = {
-  title: "Lingo",
+  title: "Codimo",
   description:
-    "Interactive platform for language learning with lessons, quizzes, and progress tracking.",
+    "Learn Python through interactive lessons, coding challenges, and gamified progress.",
   keywords: [
-    "reactjs",
+    "codimo",
+    "learn python",
+    "coding education",
+    "programming for beginners",
+    "interactive coding",
+    "gamified learning",
+    "python lessons",
+    "coding challenges",
     "nextjs",
-    "vercel",
     "react",
-    "duolingo-clone",
-    "learn-language",
-    "shadcn",
-    "shadcn-ui",
-    "radix-ui",
-    "cn",
-    "clsx",
-    "lingo",
-    "postgresql",
-    "sonner",
-    "drizzle",
-    "zustand",
-    "mysql",
-    "lucide-react",
-    "clerk-themes",
-    "clerk",
-    "postcss",
-    "prettier",
-    "react-dom",
-    "tailwindcss",
-    "tailwindcss-animate",
-    "ui/ux",
-    "js",
-    "javascript",
     "typescript",
-    "eslint",
-    "html",
-    "css",
-  ] as Array<string>,
+    "tailwindcss",
+    "postgresql",
+    "drizzle",
+    "clerk",
+  ],
+  // Original project attribution retained.
   authors: {
     name: "Sanidhya Kumar Verma",
     url: "https://github.com/sanidhyy",
@@ -45,6 +29,6 @@ export const siteConfig: Metadata = {
 } as const;
 
 export const links = {
-  sourceCode: "https://github.com/sanidhyy/duolingo-clone",
+  sourceCode: "https://github.com/codebyhari-om/duolingo-clone",
   email: "sanidhyyy@gmail.com",
 } as const;
