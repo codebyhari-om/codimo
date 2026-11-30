@@ -21,6 +21,7 @@ export const Sidebar = ({ className }: SidebarProps) => (
       <SidebarItem label="Learn" href="/learn" iconSrc="/learn.svg" />
       <SidebarItem label="Coding" href="/coding" iconSrc="/coding.svg" />
       <SidebarItem label="Friends" href="/friends" iconSrc="/friends.svg" />
+      <SidebarItem label="Avatar" href="/avatar" iconSrc="/shop.svg" />
       <SidebarItem label="Leaderboard" href="/leaderboard" iconSrc="/leaderboard.svg" />
       <SidebarItem label="Quests" href="/quests" iconSrc="/quests.svg" />
       <SidebarItem label="Shop" href="/shop" iconSrc="/shop.svg" />
