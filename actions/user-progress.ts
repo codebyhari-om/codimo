@@ -35,7 +35,6 @@ export const upsertUserProgress = async (courseId: number) => {
       .set({
         activeCourseId: courseId,
         userName: user.firstName || "User",
-    userHandle: user.username || null,
         userHandle: user.username || null,
         userImageSrc: user.imageUrl || "/mascot.svg",
       })
@@ -50,6 +49,7 @@ export const upsertUserProgress = async (courseId: number) => {
     userId,
     activeCourseId: courseId,
     userName: user.firstName || "User",
+    userHandle: user.username || null,
     userImageSrc: user.imageUrl || "/mascot.svg",
   });
 
