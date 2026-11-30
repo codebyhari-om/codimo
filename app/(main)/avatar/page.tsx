@@ -15,28 +15,33 @@ const collections: Collection[] = [
 ];
 const avatarEmoji = ["🧑🏻‍💻", "👩🏻‍🎨", "🧑🏽‍🔬", "👨🏼‍🚀", "👩🏻‍💻", "🧑🏽‍🎮"];
 const customOptions = {
-  hair: { label: "Hair style", icon: Scissors, options: ["Short", "Long", "Spiky", "Ponytail", "Bob", "Curly"] },
+  body: { label: "Body", icon: Sparkles, options: ["Slim", "Athletic", "Average", "Tall", "Petite"] },
+  hair: { label: "Hair", icon: Scissors, options: ["Short", "Long", "Spiky", "Ponytail", "Bob", "Curly", "Wavy", "Twin tails"] },
+  face: { label: "Face", icon: Sparkles, options: ["Soft", "Sharp", "Round", "Chibi", "Heroic"] },
   eyes: { label: "Eyes", icon: Eye, options: ["Calm", "Bright", "Focused", "Cute", "Mystic", "Sharp"] },
   outfit: { label: "Outfit", icon: Shirt, options: ["Casual", "Hoodie", "Ninja", "School", "Techwear", "Robotics"] },
-  accessory: { label: "Accessories", icon: Gem, options: ["None", "Glasses", "Headphones", "Cap", "Mask", "Goggles"] },
-  colors: { label: "Colors", icon: Palette, options: ["Violet", "Blue", "Pink", "Green", "Orange", "Black"] },
+  top: { label: "Top", icon: Shirt, options: ["T-shirt", "Sweater", "Jacket", "Uniform", "Armor", "Lab coat"] },
+  bottom: { label: "Bottom", icon: Shirt, options: ["Jeans", "Joggers", "Shorts", "Skirt", "Cargo pants"] },
+  shoes: { label: "Shoes", icon: Star, options: ["Sneakers", "Boots", "High tops", "Sandals", "Formal"] },
+  accessory: { label: "Accessories", icon: Gem, options: ["None", "Glasses", "Headphones", "Cap", "Mask", "Goggles", "Scarf"] },
+  colors: { label: "Colors", icon: Palette, options: ["Violet", "Blue", "Pink", "Green", "Orange", "Black", "White", "Red"] },
   background: { label: "Background", icon: ImageIcon, options: ["Studio", "Neon", "Cherry blossom", "Space", "Cyber city", "Classroom"] },
 };
 type CustomTab = keyof typeof customOptions;
-const defaults: Record<CustomTab, string> = { hair: "Short", eyes: "Bright", outfit: "Hoodie", accessory: "Headphones", colors: "Violet", background: "Neon" };
+const defaults: Record<CustomTab, string> = { body: "Average", hair: "Short", face: "Soft", eyes: "Bright", outfit: "Hoodie", top: "Jacket", bottom: "Jeans", shoes: "Sneakers", accessory: "Headphones", colors: "Violet", background: "Neon" };
 
 export default function AvatarPage() {
   const [active, setActive] = useState("originals");
   const [selected, setSelected] = useState("Aiko");
   const [owned] = useState<string[]>(["Aiko"]);
   const [activeAvatar, setActiveAvatar] = useState("Aiko");
-  const [customTab, setCustomTab] = useState<CustomTab>("hair");
+  const [customTab, setCustomTab] = useState<CustomTab>("hair");\n  const [pose, setPose] = useState("Idle");\n  const [view, setView] = useState("Front");\n  const [savedNotice, setSavedNotice] = useState(false);
   const [choices, setChoices] = useState<Record<CustomTab, string>>(defaults);
   const current = useMemo(() => collections.find(c => c.id === active) ?? collections[0], [active]);
   const selectCollection = (id: string) => { setActive(id); const col = collections.find(c => c.id === id); if (col?.characters[0]) setSelected(col.characters[0]); };
   const isOwned = owned.includes(selected);
   const choose = (category: CustomTab, option: string) => setChoices(prev => ({ ...prev, [category]: option }));
-  const reset = () => setChoices(defaults);
+  const reset = () => { setChoices(defaults); setPose("Idle"); setView("Front"); setSavedNotice(false); };\n  const randomize = () => { const next = Object.fromEntries(Object.entries(customOptions).map(([key, item]) => [key, item.options[Math.floor(Math.random() * item.options.length)]])) as Record<CustomTab, string>; setChoices(next); setSavedNotice(false); };\n  const savePreview = () => { setSavedNotice(true); };
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10">
@@ -57,13 +62,13 @@ export default function AvatarPage() {
         </div>
         <aside className="h-fit rounded-3xl border bg-white p-4 shadow-sm">
           <div className="rounded-2xl bg-gradient-to-br from-violet-100 via-fuchsia-100 to-purple-200 p-5 text-center">
-            <div className="mx-auto flex h-48 flex-col items-center justify-center rounded-2xl bg-white/60 text-7xl"><span>{avatarEmoji[Math.max(0, current.characters.indexOf(selected)) % avatarEmoji.length]}</span><span className="mt-2 rounded-full bg-violet-200/80 px-3 py-1 text-xs font-bold text-violet-800">{choices.outfit} • {choices.colors}</span></div>
+            <div className="mx-auto flex h-48 flex-col items-center justify-center rounded-2xl bg-white/60 text-7xl"><span>{avatarEmoji[Math.max(0, current.characters.indexOf(selected)) % avatarEmoji.length]}</span><span className="mt-2 rounded-full bg-violet-200/80 px-3 py-1 text-xs font-bold text-violet-800">{choices.outfit} • {choices.colors}</span><span className="mt-1 text-[10px] font-semibold text-violet-600">{pose} pose · {view} view</span></div>\n            <div className="mt-2 flex justify-center gap-1"><button onClick={()=>setView("Front")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Front"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Front</button><button onClick={()=>setView("Side")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Side"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Side</button><button onClick={()=>setView("Back")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Back"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Back</button></div>
             <p className="mt-3 text-lg font-extrabold text-slate-800">{selected}</p><p className="text-sm text-slate-500">{isOwned ? "Your active avatar" : "Preview • not unlocked"}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">{Object.entries(choices).map(([k,v])=><span key={k} className="rounded-full bg-violet-100 px-2 py-1 text-xs font-semibold text-violet-700">{k}: {v}</span>)}</div>
           </div>
           <button disabled={!isOwned} onClick={() => setActiveAvatar(selected)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-3 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300"><Check className="h-4 w-4"/>{activeAvatar===selected ? "Active avatar" : "Set as my avatar"}</button>
           <section className="mt-5 rounded-2xl border border-violet-100 p-3">
-            <div className="mb-3 flex items-center justify-between"><h3 className="font-extrabold text-slate-800">Customize Avatar</h3><button onClick={reset} title="Reset" className="rounded-lg border p-1.5 text-slate-500 hover:bg-slate-50"><RotateCcw className="h-4 w-4"/></button></div>
+            <div className="mb-3 flex items-center justify-between"><h3 className="font-extrabold text-slate-800">Avatar Creator</h3><div className="flex gap-1"><button onClick={randomize} title="Randomize" className="rounded-lg border p-1.5 text-slate-500 hover:bg-slate-50"><Sparkles className="h-4 w-4"/></button><button onClick={reset} title="Reset" className="rounded-lg border p-1.5 text-slate-500 hover:bg-slate-50"><RotateCcw className="h-4 w-4"/></button></div></div>
             <div className="grid grid-cols-3 gap-1.5">{Object.entries(customOptions).map(([key,item])=>{const Icon=item.icon;return <button key={key} onClick={()=>setCustomTab(key as CustomTab)} className={"rounded-xl p-2 text-xs font-bold " +(customTab===key?"bg-violet-600 text-white":"bg-slate-100 text-slate-600")}><Icon className="mx-auto mb-1 h-4 w-4"/>{item.label}</button>})}</div>
             <div className="mt-3"><p className="mb-2 text-xs font-semibold text-slate-500">Choose {customOptions[customTab].label.toLowerCase()}</p><div className="flex flex-wrap gap-2">{customOptions[customTab].options.map(option=><button key={option} onClick={()=>choose(customTab,option)} className={"rounded-full border px-3 py-1.5 text-xs font-semibold "+(choices[customTab]===option?"border-violet-500 bg-violet-50 text-violet-700":"border-slate-200 text-slate-600 hover:bg-slate-50")}>{choices[customTab]===option&&<Check className="mr-1 inline h-3 w-3"/>}{option}</button>)}</div></div>
             <div className="mt-3 rounded-xl border border-dashed border-violet-300 bg-violet-50 p-3">
