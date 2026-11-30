@@ -35,6 +35,8 @@ export const upsertUserProgress = async (courseId: number) => {
       .set({
         activeCourseId: courseId,
         userName: user.firstName || "User",
+    userHandle: user.username || null,
+        userHandle: user.username || null,
         userImageSrc: user.imageUrl || "/mascot.svg",
       })
       .where(eq(userProgress.userId, userId));
