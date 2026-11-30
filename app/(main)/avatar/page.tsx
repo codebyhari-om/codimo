@@ -1,0 +1,63 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Check, Lock, Sparkles, Shirt, Palette, Star, RotateCcw } from "lucide-react";
+
+type Collection = { id: string; title: string; subtitle: string; theme: string; accent: string; characters: string[]; icon: string; progress: string; available: boolean };
+
+const collections: Collection[] = [
+  { id: "originals", title: "Codimo Originals", subtitle: "Meet the Codimo crew", theme: "from-violet-500 to-fuchsia-500", accent: "violet", characters: ["Aiko", "Ren", "Mika", "Kaito", "Hana", "Arjun"], icon: "✦", progress: "6 characters", available: true },
+  { id: "ninja", title: "Ninja Legends", subtitle: "The way of the ninja", theme: "from-orange-500 to-rose-500", accent: "orange", characters: ["Blaze Ninja", "Shadow Ninja", "Rose Ninja", "Mask Master", "Moon Ninja", "Storm Ninja"], icon: "🍥", progress: "6 characters", available: true },
+  { id: "sorcerers", title: "Cursed Energy", subtitle: "Unleash your inner power", theme: "from-indigo-500 to-blue-500", accent: "blue", characters: ["Limitless", "Cursed Student", "Shadow Summoner", "Straw Doll", "Mystic", "Spirit Hunter"], icon: "✴", progress: "6 characters", available: true },
+  { id: "pirates", title: "Grand Adventure", subtitle: "Set sail for knowledge", theme: "from-cyan-500 to-sky-500", accent: "cyan", characters: ["Captain", "Swordsman", "Navigator", "Cook", "Doctor", "Rogue"], icon: "☠", progress: "6 characters", available: true },
+  { id: "saiyans", title: "Cosmic Warriors", subtitle: "Power up your learning", theme: "from-amber-500 to-red-500", accent: "amber", characters: ["Star Fighter", "Proud Warrior", "Young Hero", "Time Traveler", "Green Guardian", "Legend"], icon: "⚡", progress: "6 characters", available: true },
+  { id: "coming", title: "More universes", subtitle: "New themes coming soon", theme: "from-slate-500 to-slate-700", accent: "slate", characters: ["Demon Hunters", "Titan Scouts", "Hero Academy", "Soul Reapers"], icon: "＋", progress: "Coming soon", available: false },
+];
+
+const avatarEmoji = ["🧑🏻‍💻", "👩🏻‍🎨", "🧑🏽‍🔬", "👨🏼‍🚀", "👩🏻‍💻", "🧑🏽‍🎮"];
+
+export default function AvatarPage() {
+  const [active, setActive] = useState("originals");
+  const [selected, setSelected] = useState("Aiko");
+  const [owned, setOwned] = useState<string[]>(["Aiko"]);
+  const current = useMemo(() => collections.find((c) => c.id === active) ?? collections[0], [active]);
+  const selectCollection = (id: string) => { setActive(id); const c = collections.find(x => x.id === id); if (c?.characters[0]) setSelected(c.characters[0]); };
+  const isOwned = owned.includes(selected);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-10">
+      <div className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-violet-700 via-purple-600 to-fuchsia-600 p-6 text-white shadow-lg md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><p className="mb-2 text-sm font-bold uppercase tracking-[0.18em] text-purple-100">Learn • Level up • Collect • Customize</p><h1 className="text-3xl font-black md:text-4xl">Avatar Universe</h1><p className="mt-2 max-w-xl text-purple-100">Choose your character, explore themed collections, and make your learning journey yours.</p></div>
+          <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center backdrop-blur"><Sparkles className="mx-auto mb-1 h-6 w-6" /><p className="text-xs font-semibold">Collection</p><p className="text-2xl font-black">1 / 36</p></div>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div>
+          <div className="mb-4 flex flex-wrap gap-2">
+            {collections.map(c => <button key={c.id} onClick={() => selectCollection(c.id)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${active===c.id ? "bg-violet-600 text-white shadow" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{c.icon} {c.title}</button>)}
+          </div>
+          <section className="rounded-3xl border bg-white p-4 shadow-sm md:p-5">
+            <div className="mb-4 flex items-center justify-between"><div><h2 className="text-xl font-extrabold text-slate-800">{current.title}</h2><p className="text-sm text-slate-500">{current.subtitle}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">{current.progress}</span></div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {current.characters.map((name, i) => { const unlocked = active === "originals" && i === 0; return <button key={name} onClick={() => setSelected(name)} className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition hover:-translate-y-1 hover:shadow-md ${selected===name ? "border-violet-400 ring-2 ring-violet-200" : "border-slate-200"}`}>
+                <div className={`flex aspect-square items-center justify-center rounded-xl bg-gradient-to-br ${current.theme} text-6xl}>{avatarEmoji[i % avatarEmoji.length]}</div><div className="mt-3 flex items-center justify-between gap-2"><span className="truncate font-bold text-slate-800">{name}</span>{unlocked ? <Check className="h-4 w-4 text-green-500"/> : <Lock className="h-4 w-4 text-slate-400"/>}</div><p className="mt-1 text-xs text-slate-500">{unlocked ? "Unlocked" : "Unlock with XP"}</p>
+              </button>})}
+            </div>
+            {!current.available && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-500">This collection is planned for a future update.</p>}
+          </section>
+        </div>
+
+        <aside className="h-fit rounded-3xl border bg-white p-4 shadow-sm">
+          <div className="rounded-2xl bg-gradient-to-br from-violet-100 via-fuchsia-100 to-purple-200 p-5 text-center">
+            <div className="mx-auto flex h-48 items-center justify-center rounded-2xl bg-white/60 text-8xl">{avatarEmoji[Math.max(0, current.characters.indexOf(selected)) % avatarEmoji.length]}</div><p className="mt-3 text-lg font-extrabold text-slate-800">{selected}</p><p className="text-sm text-slate-500">{isOwned ? "Your active avatar" : "Preview • not unlocked"}</p>
+          </div>
+          <button disabled={!isOwned} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-3 font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300"><Check className="h-4 w-4"/> Set as my avatar</button>
+          <div className="mt-4 grid grid-cols-2 gap-2"><button className="rounded-xl border p-3 text-sm font-bold text-slate-600"><Shirt className="mx-auto mb-1 h-5 w-5"/>Outfits</button><button className="rounded-xl border p-3 text-sm font-bold text-slate-600"><Palette className="mx-auto mb-1 h-5 w-5"/>Customize</button></div>
+          <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800"><Star className="mr-1 inline h-4 w-4"/> Earn XP from lessons to unlock more characters and cosmetics.</div>
+        </aside>
+      </div>
+    </div>
+  );
+}
