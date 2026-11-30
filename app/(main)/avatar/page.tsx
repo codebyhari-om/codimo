@@ -35,7 +35,10 @@ export default function AvatarPage() {
   const [selected, setSelected] = useState("Aiko");
   const [owned] = useState<string[]>(["Aiko"]);
   const [activeAvatar, setActiveAvatar] = useState("Aiko");
-  const [customTab, setCustomTab] = useState<CustomTab>("hair");\n  const [pose, setPose] = useState("Idle");\n  const [view, setView] = useState("Front");\n  const [savedNotice, setSavedNotice] = useState(false);
+  const [customTab, setCustomTab] = useState<CustomTab>("hair");
+  const [pose, setPose] = useState("Idle");
+  const [view, setView] = useState("Front");
+  const [savedNotice, setSavedNotice] = useState(false);
   const [choices, setChoices] = useState<Record<CustomTab, string>>(defaults);
   const current = useMemo(() => collections.find(c => c.id === active) ?? collections[0], [active]);
   const selectCollection = (id: string) => { setActive(id); const col = collections.find(c => c.id === id); if (col?.characters[0]) setSelected(col.characters[0]); };
