@@ -136,6 +136,7 @@ export const challengeProgressRelations = relations(
 export const userProgress = pgTable("user_progress", {
   userId: text("user_id").primaryKey(),
   userName: text("user_name").notNull().default("User"),
+  userHandle: text("user_handle").unique(),
   userImageSrc: text("user_image_src").notNull().default("/mascot.svg"),
   activeCourseId: integer("active_course_id").references(() => courses.id, {
     onDelete: "cascade",
@@ -159,3 +160,15 @@ export const userSubscription = pgTable("user_subscription", {
   stripePriceId: text("stripe_price_id").notNull(),
   stripeCurrentPeriodEnd: timestamp("stripe_current_period_end").notNull(),
 });
+
+
+export const friendshipStatusEnum = pgEnum("friendship_status", ["PENDING", "ACCEPTED", "REJECTED"]);
+
+export const friendships = pgTable("friendships", {
+  id: serial("id").primaryKey(),
+  requesterId: text("requester_id").references(() => userProgress.userId, { onDelete: "cascade" }).notNull(),
+  receiverId: text("receiver_id").references(() => userProgress.userId, { onDelete: "cascade" }).notNull(),
+  status: friendshipStatusEnum("status").notNull().default("PENDING"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (t) => [unique().on(t.requesterId, t.receiverId)]);
