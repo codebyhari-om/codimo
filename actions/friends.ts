@@ -101,3 +101,13 @@ export const removeFriend = async (friendUserId: string) => {
   revalidatePath("/leaderboard");
   return { success: true };
 };
+
+
+export const getFriendsLeaderboard = async () => {
+  await requireUser();
+  return db.query.userProgress.findMany({
+    columns: { userId: true, userName: true, userHandle: true, userImageSrc: true, points: true },
+    orderBy: (progress, { desc }) => [desc(progress.points)],
+    limit: 20,
+  });
+};
