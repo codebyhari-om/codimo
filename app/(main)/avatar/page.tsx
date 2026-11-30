@@ -44,7 +44,9 @@ export default function AvatarPage() {
   const selectCollection = (id: string) => { setActive(id); const col = collections.find(c => c.id === id); if (col?.characters[0]) setSelected(col.characters[0]); };
   const isOwned = owned.includes(selected);
   const choose = (category: CustomTab, option: string) => setChoices(prev => ({ ...prev, [category]: option }));
-  const reset = () => { setChoices(defaults); setPose("Idle"); setView("Front"); setSavedNotice(false); };\n  const randomize = () => { const next = Object.fromEntries(Object.entries(customOptions).map(([key, item]) => [key, item.options[Math.floor(Math.random() * item.options.length)]])) as Record<CustomTab, string>; setChoices(next); setSavedNotice(false); };\n  const savePreview = () => { setSavedNotice(true); };
+  const reset = () => { setChoices(defaults); setPose("Idle"); setView("Front"); setSavedNotice(false); };
+  const randomize = () => { const next = Object.fromEntries(Object.entries(customOptions).map(([key, item]) => [key, item.options[Math.floor(Math.random() * item.options.length)]])) as Record<CustomTab, string>; setChoices(next); setSavedNotice(false); };
+  const savePreview = () => { setSavedNotice(true); };
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10">
@@ -65,7 +67,8 @@ export default function AvatarPage() {
         </div>
         <aside className="h-fit rounded-3xl border bg-white p-4 shadow-sm">
           <div className="rounded-2xl bg-gradient-to-br from-violet-100 via-fuchsia-100 to-purple-200 p-5 text-center">
-            <div className="mx-auto flex h-48 flex-col items-center justify-center rounded-2xl bg-white/60 text-7xl"><span>{avatarEmoji[Math.max(0, current.characters.indexOf(selected)) % avatarEmoji.length]}</span><span className="mt-2 rounded-full bg-violet-200/80 px-3 py-1 text-xs font-bold text-violet-800">{choices.outfit} • {choices.colors}</span><span className="mt-1 text-[10px] font-semibold text-violet-600">{pose} pose · {view} view</span></div>\n            <div className="mt-2 flex justify-center gap-1"><button onClick={()=>setView("Front")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Front"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Front</button><button onClick={()=>setView("Side")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Side"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Side</button><button onClick={()=>setView("Back")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Back"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Back</button></div>
+            <div className="mx-auto flex h-48 flex-col items-center justify-center rounded-2xl bg-white/60 text-7xl"><span>{avatarEmoji[Math.max(0, current.characters.indexOf(selected)) % avatarEmoji.length]}</span><span className="mt-2 rounded-full bg-violet-200/80 px-3 py-1 text-xs font-bold text-violet-800">{choices.outfit} • {choices.colors}</span><span className="mt-1 text-[10px] font-semibold text-violet-600">{pose} pose · {view} view</span></div>
+            <div className="mt-2 flex justify-center gap-1"><button onClick={()=>setView("Front")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Front"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Front</button><button onClick={()=>setView("Side")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Side"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Side</button><button onClick={()=>setView("Back")} className={"rounded-full px-2 py-1 text-[10px] font-bold "+(view==="Back"?"bg-violet-600 text-white":"bg-white text-violet-600")}>Back</button></div>
             <p className="mt-3 text-lg font-extrabold text-slate-800">{selected}</p><p className="text-sm text-slate-500">{isOwned ? "Your active avatar" : "Preview • not unlocked"}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">{Object.entries(choices).map(([k,v])=><span key={k} className="rounded-full bg-violet-100 px-2 py-1 text-xs font-semibold text-violet-700">{k}: {v}</span>)}</div>
           </div>
