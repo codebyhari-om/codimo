@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AVATAR_ASSET_SLOTS, AVATAR_MODEL_DIRECTORY, AVATAR_TEXTURE_DIRECTORY } from "@/lib/avatar-config";
 import { Check, Lock, Sparkles, Shirt, Palette, Star, RotateCcw, Scissors, Eye, Gem, Image as ImageIcon } from "lucide-react";
 
 type Collection = { id: string; title: string; subtitle: string; theme: string; characters: string[]; icon: string; progress: string; available: boolean };
@@ -65,7 +66,17 @@ export default function AvatarPage() {
             <div className="mb-3 flex items-center justify-between"><h3 className="font-extrabold text-slate-800">Customize Avatar</h3><button onClick={reset} title="Reset" className="rounded-lg border p-1.5 text-slate-500 hover:bg-slate-50"><RotateCcw className="h-4 w-4"/></button></div>
             <div className="grid grid-cols-3 gap-1.5">{Object.entries(customOptions).map(([key,item])=>{const Icon=item.icon;return <button key={key} onClick={()=>setCustomTab(key as CustomTab)} className={"rounded-xl p-2 text-xs font-bold " +(customTab===key?"bg-violet-600 text-white":"bg-slate-100 text-slate-600")}><Icon className="mx-auto mb-1 h-4 w-4"/>{item.label}</button>})}</div>
             <div className="mt-3"><p className="mb-2 text-xs font-semibold text-slate-500">Choose {customOptions[customTab].label.toLowerCase()}</p><div className="flex flex-wrap gap-2">{customOptions[customTab].options.map(option=><button key={option} onClick={()=>choose(customTab,option)} className={"rounded-full border px-3 py-1.5 text-xs font-semibold "+(choices[customTab]===option?"border-violet-500 bg-violet-50 text-violet-700":"border-slate-200 text-slate-600 hover:bg-slate-50")}>{choices[customTab]===option&&<Check className="mr-1 inline h-3 w-3"/>}{option}</button>)}</div></div>
-            <p className="mt-3 rounded-lg bg-slate-50 p-2 text-xs text-slate-500">Customization is prepared. Once actual 3D models are added, these options will control the character's appearance.</p>
+            <div className="mt-3 rounded-xl border border-dashed border-violet-300 bg-violet-50 p-3">
+              <p className="text-xs font-bold text-violet-800">3D model integration prepared</p>
+              <p className="mt-1 text-xs text-violet-700">Customization selections are organized for model-part swapping. Real visual changes will activate when Codimo's base model and modular assets are added.</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px] font-medium text-violet-700">
+                <span className="rounded bg-white/70 p-1.5">Base model slot: {AVATAR_ASSET_SLOTS.baseModel ? "Ready" : "Waiting for model"}</span>
+                <span className="rounded bg-white/70 p-1.5">Hair parts: {Object.keys(AVATAR_ASSET_SLOTS.hairModels).length}</span>
+                <span className="rounded bg-white/70 p-1.5">Outfit parts: {Object.keys(AVATAR_ASSET_SLOTS.outfitModels).length}</span>
+                <span className="rounded bg-white/70 p-1.5">Accessory parts: {Object.keys(AVATAR_ASSET_SLOTS.accessoryModels).length}</span>
+              </div>
+              <p className="mt-2 text-[10px] text-violet-600">Asset folders: {AVATAR_MODEL_DIRECTORY} and {AVATAR_TEXTURE_DIRECTORY}</p>
+            </div>
           </section>
           <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800"><Star className="mr-1 inline h-4 w-4"/> Earn XP from lessons to unlock characters and cosmetics.</div>
         </aside>
